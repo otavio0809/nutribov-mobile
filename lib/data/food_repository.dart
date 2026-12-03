@@ -10,9 +10,10 @@ abstract interface class FoodRepository {
 }
 
 class LocalFoodRepository implements FoodRepository {
-  LocalFoodRepository(this.preferences);
+  LocalFoodRepository(this.preferences, String accountId)
+    : _key = 'nutribov.foods.v1.$accountId';
   final SharedPreferencesAsync preferences;
-  static const _key = 'nutribov.foods.v1';
+  final String _key;
 
   @override
   Future<List<Food>> load() async {

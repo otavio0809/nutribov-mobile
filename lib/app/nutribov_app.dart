@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/design_system/theme.dart';
+import '../core/design_system/brand.dart';
 import '../data/food_repository.dart';
 import '../domain/nutrition.dart';
 import '../domain/recipe.dart';
@@ -12,26 +14,40 @@ import '../features/balanceamento/balance_view_model.dart';
 import '../features/formulacao/recipe_view.dart';
 import '../features/formulacao/recipe_view_model.dart';
 import '../features/inicio/home_view.dart';
+import '../features/auth/auth_view.dart';
+import '../features/auth/auth_view_model.dart';
 
-class NutriBovApp extends StatelessWidget {
-  const NutriBovApp({super.key, required this.repository});
-  final FoodRepository repository;
+class RuralFacilApp extends StatelessWidget {
+  const RuralFacilApp({super.key, required this.auth});
+  final AuthViewModel auth;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'NutriBov',
+    title: ruralFacilName,
     debugShowCheckedModeBanner: false,
     theme: farmTheme(),
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: _AppShell(repository: repository),
+    home: ListenableBuilder(
+      listenable: auth,
+      builder: (context, child) {
+        final account = auth.account;
+        if (account == null) return AuthView(model: auth);
+        return _AppShell(
+          key: ValueKey(account.id),
+          repository: LocalFoodRepository(SharedPreferencesAsync(), account.id),
+          onSignOut: auth.signOut,
+        );
+      },
+    ),
   );
 }
 
 class _AppShell extends StatefulWidget {
-  const _AppShell({required this.repository});
+  const _AppShell({super.key, required this.repository, required this.onSignOut});
   final FoodRepository repository;
+  final VoidCallback onSignOut;
 
   @override
   State<_AppShell> createState() => _AppShellState();
@@ -70,10 +86,13 @@ class _AppShellState extends State<_AppShell> {
       title: Row(
         spacing: 8,
         children: [
-          const Icon(Icons.eco_outlined),
-          Text('NutriBov', style: Theme.of(context).textTheme.titleLarge),
+          const RuralFacilMark(),
+          Text(ruralFacilName, style: Theme.of(context).textTheme.titleLarge),
         ],
       ),
+      actions: [
+        IconButton(tooltip: 'Sair', onPressed: widget.onSignOut, icon: const Icon(Icons.logout)),
+      ],
     ),
     body: IndexedStack(
       index: _index,

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 abstract final class FarmColors {
-  static const forest = Color(0xFF193D2C);
-  static const leaf = Color(0xFF396948);
-  static const soil = Color(0xFF6C5139);
-  static const canvas = Color(0xFFF6F5ED);
-  static const straw = Color(0xFFF0DFAB);
-  static const mist = Color(0xFFE4EDD9);
-  static const ink = Color(0xFF202B21);
+  static const forest = Color(0xFF10271D);
+  static const leaf = Color(0xFF58633A);
+  static const soil = Color(0xFF63503C);
+  static const canvas = Color(0xFFF1EBE1);
+  static const straw = Color(0xFFD7C3A8);
+  static const mist = Color(0xFFE4E7D5);
+  static const ink = Color(0xFF1C1C1B);
   static const mutedInk = Color(0xFF4D594F);
   static const outline = Color(0xFF758076);
   static const field = Color(0xFFF8F9F4);
@@ -22,27 +22,28 @@ abstract final class FarmSpace {
 
 ThemeData farmTheme() {
   final colors =
-  ColorScheme.fromSeed(
-    seedColor: FarmColors.leaf,
-    brightness: Brightness.light,
-  ).copyWith(
-    primary: FarmColors.forest,
-    onPrimary: Colors.white,
-    primaryContainer: FarmColors.mist,
-    onPrimaryContainer: FarmColors.forest,
-    secondary: FarmColors.soil,
-    onSecondary: Colors.white,
-    surface: FarmColors.canvas,
-    onSurface: FarmColors.ink,
-    surfaceContainerHighest: Colors.white,
-    onSurfaceVariant: FarmColors.mutedInk,
-    secondaryContainer: FarmColors.mist,
-    onSecondaryContainer: FarmColors.forest,
-    outline: FarmColors.outline,
-    outlineVariant: const Color(0xFFBEC7BC),
-  );
+      ColorScheme.fromSeed(
+        seedColor: FarmColors.leaf,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: FarmColors.forest,
+        onPrimary: Colors.white,
+        primaryContainer: FarmColors.mist,
+        onPrimaryContainer: FarmColors.forest,
+        secondary: FarmColors.soil,
+        onSecondary: Colors.white,
+        surface: FarmColors.canvas,
+        onSurface: FarmColors.ink,
+        surfaceContainerHighest: Colors.white,
+        onSurfaceVariant: FarmColors.mutedInk,
+        secondaryContainer: FarmColors.mist,
+        onSecondaryContainer: FarmColors.forest,
+        outline: FarmColors.outline,
+        outlineVariant: const Color(0xFFBEC7BC),
+      );
   final theme = ThemeData(
     useMaterial3: true,
+    fontFamily: 'Montserrat',
     colorScheme: colors,
     scaffoldBackgroundColor: FarmColors.canvas,
   );
