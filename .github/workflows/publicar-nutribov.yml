@@ -26,7 +26,14 @@ jobs:
           fi
           flutter pub get
       - name: Compilar versão web
-        run: flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/"
+        env:
+          API_URL: ${{ vars.RURAL_FACIL_API_URL }}
+        run: |
+          if [[ "$API_URL" != https://* ]]; then
+            echo "Configure RURAL_FACIL_API_URL com a URL HTTPS da API, incluindo /api/v1."
+            exit 1
+          fi
+          flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/" --dart-define="RURAL_FACIL_API_URL=$API_URL"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build/web

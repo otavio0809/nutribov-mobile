@@ -1,7 +1,7 @@
 name: nutribov
-description: Balanceamento nutricional para bovinos de corte.
+description: Rural Fácil Consultoria Pecuária.
 publish_to: none
-version: 1.0.0+1
+version: 1.0.1+2
 environment:
   sdk: ^3.6.0
   flutter: ">=3.38.0"
@@ -11,8 +11,16 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   shared_preferences: ^2.3.5
+  http: ^1.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
   uses-material-design: true
+  assets:
+    - assets/rural-facil-identidade.jpeg
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat.ttf

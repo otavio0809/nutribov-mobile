@@ -1,0 +1,1148 @@
+openapi: 3.1.0
+info:
+  title: Rural Fácil API
+  summary: API para balanceamento nutricional de bovinos de corte
+  description: '
+
+    API acadêmica do **Rural Fácil**, aplicativo para balanceamento nutricional de
+
+    bovinos de corte.
+
+
+    ## Recursos
+
+
+    * Cadastro e consulta de alimentos.
+
+    * Cálculo das exigências nutricionais do animal.
+
+    * Cálculo da composição, do custo e do fornecimento diário da ração.
+
+
+    As quantidades nutricionais retornadas pelos cálculos usam **kg por animal por
+
+    dia**. As fórmulas seguem a planilha fornecida ao projeto.
+
+    '
+  contact:
+    name: Projeto Rural Fácil
+  license:
+    name: Uso acadêmico
+  version: 1.0.0
+paths:
+  /api/v1/auth/cadastro:
+    post:
+      tags:
+      - Autenticação
+      summary: Cadastrar conta
+      operationId: cadastrar_api_v1_auth_cadastro_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credenciais'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conta'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Autenticação
+      summary: Validar credenciais e identificar a conta
+      operationId: entrar_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credenciais'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conta'
+        '401':
+          description: Credenciais inválidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+  /api/v1/health:
+    get:
+      tags:
+      - Saúde
+      summary: Verificar disponibilidade da API
+      description: Retorna o estado, o nome e a versão do serviço.
+      operationId: verificar_saude
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaSaude'
+  /api/v1/alimentos:
+    get:
+      tags:
+      - Alimentos
+      summary: Listar alimentos
+      description: Lista o catálogo e permite filtrar por grupo e por parte do nome.
+      operationId: listar_alimentos
+      parameters:
+      - name: grupo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - $ref: '#/components/schemas/GrupoAlimento'
+          - type: 'null'
+          description: Grupo do alimento.
+          title: Grupo
+        description: Grupo do alimento.
+      - name: busca
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+          description: Trecho do nome.
+          title: Busca
+        description: Trecho do nome.
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaAlimentosResposta'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Alimentos
+      summary: Cadastrar alimento
+      description: Cadastra uma forragem, insumo, ração, núcleo ou aditivo.
+      operationId: cadastrar_alimento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlimentoCriacao'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlimentoResposta'
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+  /api/v1/alimentos/{alimento_id}:
+    get:
+      tags:
+      - Alimentos
+      summary: Consultar alimento
+      description: Retorna a identificação e a composição nutricional de um alimento.
+      operationId: consultar_alimento
+      parameters:
+      - name: alimento_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Alimento Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlimentoResposta'
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+    put:
+      tags:
+      - Alimentos
+      summary: Atualizar alimento
+      description: Substitui todos os dados de um alimento existente.
+      operationId: atualizar_alimento
+      parameters:
+      - name: alimento_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Alimento Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlimentoAtualizacao'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlimentoResposta'
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+    delete:
+      tags:
+      - Alimentos
+      summary: Excluir alimento
+      description: Remove um alimento do catálogo em memória.
+      operationId: excluir_alimento
+      parameters:
+      - name: alimento_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Alimento Id
+      responses:
+        '204':
+          description: Successful Response
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+  /api/v1/exigencias/calcular:
+    post:
+      tags:
+      - Cálculos
+      summary: Calcular exigências nutricionais
+      description: Calcula MS, NDT, PB, cálcio e fósforo em kg por animal por dia, usando as equações
+        traduzidas da planilha BR-Corte.
+      operationId: calcular_exigencias_nutricionais
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculoExigenciasRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculoExigenciasResposta'
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+  /api/v1/formulacoes/calcular:
+    post:
+      tags:
+      - Cálculos
+      summary: Calcular formulação
+      description: Calcula a composição e o custo de um lote. Quando o consumo de suplemento é informado,
+        também calcula o fornecimento diário.
+      operationId: calcular_formulacao_racao
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculoFormulacaoRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculoFormulacaoResposta'
+        '400':
+          description: Regra de negócio ou combinação de dados inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '404':
+          description: Recurso não encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '409':
+          description: Conflito com um recurso já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+        '422':
+          description: Erro de validação dos campos enviados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespostaErro'
+components:
+  schemas:
+    AlimentoAtualizacao:
+      properties:
+        nome:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Nome
+        grupo:
+          $ref: '#/components/schemas/GrupoAlimento'
+        tipo:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Tipo
+        origem_dados:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Origem Dados
+        fabricante:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Fabricante
+        composicao:
+          $ref: '#/components/schemas/ComposicaoNutricional'
+        dose_recomendada:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Dose Recomendada
+        unidade_dose:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Unidade Dose
+        observacao_fonte:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Observacao Fonte
+      type: object
+      required:
+      - nome
+      - grupo
+      - tipo
+      - origem_dados
+      - composicao
+      title: AlimentoAtualizacao
+      examples:
+      - composicao:
+          calcio_percentual: 0.03
+          ee_percentual: 4.0
+          fda_percentual: 3.69
+          fdn_percentual: 13.42
+          fosforo_percentual: 0.26
+          ms_percentual: 87.88
+          ndt_percentual: 86.11
+          pb_percentual: 8.96
+        grupo: Insumo
+        nome: Milho Moído
+        observacao_fonte: Valor de referência da planilha.
+        origem_dados: CQBAL 4.0
+        tipo: Concentrado energético
+    AlimentoCriacao:
+      properties:
+        nome:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Nome
+        grupo:
+          $ref: '#/components/schemas/GrupoAlimento'
+        tipo:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Tipo
+        origem_dados:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Origem Dados
+        fabricante:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Fabricante
+        composicao:
+          $ref: '#/components/schemas/ComposicaoNutricional'
+        dose_recomendada:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Dose Recomendada
+        unidade_dose:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Unidade Dose
+        observacao_fonte:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Observacao Fonte
+      type: object
+      required:
+      - nome
+      - grupo
+      - tipo
+      - origem_dados
+      - composicao
+      title: AlimentoCriacao
+      examples:
+      - composicao:
+          calcio_percentual: 0.03
+          ee_percentual: 4.0
+          fda_percentual: 3.69
+          fdn_percentual: 13.42
+          fosforo_percentual: 0.26
+          ms_percentual: 87.88
+          ndt_percentual: 86.11
+          pb_percentual: 8.96
+        grupo: Insumo
+        nome: Milho Moído
+        observacao_fonte: Valor de referência da planilha.
+        origem_dados: CQBAL 4.0
+        tipo: Concentrado energético
+    AlimentoResposta:
+      properties:
+        nome:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Nome
+        grupo:
+          $ref: '#/components/schemas/GrupoAlimento'
+        tipo:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Tipo
+        origem_dados:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Origem Dados
+        fabricante:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Fabricante
+        composicao:
+          $ref: '#/components/schemas/ComposicaoNutricional'
+        dose_recomendada:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: 'null'
+          title: Dose Recomendada
+        unidade_dose:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Unidade Dose
+        observacao_fonte:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Observacao Fonte
+        id:
+          type: string
+          title: Id
+          examples:
+          - INS001
+      type: object
+      required:
+      - nome
+      - grupo
+      - tipo
+      - origem_dados
+      - composicao
+      - id
+      title: AlimentoResposta
+      examples:
+      - composicao:
+          calcio_percentual: 0.03
+          fosforo_percentual: 0.26
+          ms_percentual: 87.88
+          ndt_percentual: 86.11
+          pb_percentual: 8.96
+        grupo: Insumo
+        id: INS001
+        nome: Milho Moído
+        observacao_fonte: Valor de referência da planilha.
+        origem_dados: CQBAL 4.0
+        tipo: Concentrado energético
+    CalculoExigenciasRequest:
+      properties:
+        sistema_producao:
+          $ref: '#/components/schemas/SistemaProducao'
+        grupo_genetico:
+          $ref: '#/components/schemas/GrupoGenetico'
+        sexo:
+          $ref: '#/components/schemas/Sexo'
+        peso_corporal_kg:
+          type: number
+          maximum: 1500.0
+          exclusiveMinimum: 0.0
+          title: Peso Corporal Kg
+        gmd_kg_dia:
+          type: number
+          maximum: 5.0
+          exclusiveMinimum: 0.0
+          title: Gmd Kg Dia
+        suplemento_kg_ms_dia:
+          type: number
+          maximum: 30.0
+          minimum: 0.0
+          title: Suplemento Kg Ms Dia
+      type: object
+      required:
+      - sistema_producao
+      - grupo_genetico
+      - sexo
+      - peso_corporal_kg
+      - gmd_kg_dia
+      - suplemento_kg_ms_dia
+      title: CalculoExigenciasRequest
+      examples:
+      - gmd_kg_dia: 1.25
+        grupo_genetico: Zebuíno
+        peso_corporal_kg: 400
+        sexo: Macho não castrado
+        sistema_producao: Pasto
+        suplemento_kg_ms_dia: 0.5
+    CalculoExigenciasResposta:
+      properties:
+        status:
+          type: string
+          title: Status
+          examples:
+          - calculo_disponivel
+        exigencias:
+          $ref: '#/components/schemas/ExigenciasNutricionais'
+      type: object
+      required:
+      - status
+      - exigencias
+      title: CalculoExigenciasResposta
+      examples:
+      - exigencias:
+          calcio_kg_dia: 0.025382367
+          fosforo_kg_dia: 0.016466601
+          materia_seca_kg_dia: 6.135381007
+          ndt_kg_dia: 5.398704607
+          proteina_bruta_kg_dia: 1.025344325
+        status: calculo_disponivel
+    CalculoFormulacaoRequest:
+      properties:
+        nome:
+          anyOf:
+          - type: string
+            maxLength: 120
+          - type: 'null'
+          title: Nome
+        data:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Data
+        observacao:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Observacao
+        consumo_suplemento_kg_ms_dia:
+          anyOf:
+          - type: number
+            maximum: 30.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Consumo Suplemento Kg Ms Dia
+        ingredientes:
+          items:
+            $ref: '#/components/schemas/IngredienteFormulacao'
+          type: array
+          maxItems: 15
+          minItems: 1
+          title: Ingredientes
+      type: object
+      required:
+      - ingredientes
+      title: CalculoFormulacaoRequest
+      examples:
+      - consumo_suplemento_kg_ms_dia: 0.5
+        data: '2026-11-20'
+        ingredientes:
+        - alimento_id: INS001
+          preco_por_kg: 2.0
+          quantidade_kg: 100
+        nome: Ração de exemplo
+        observacao: Formulação acadêmica
+    CalculoFormulacaoResposta:
+      properties:
+        nome:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Nome
+        lote:
+          $ref: '#/components/schemas/ResumoLote'
+        fornecimento_diario:
+          anyOf:
+          - $ref: '#/components/schemas/FornecimentoDiario'
+          - type: 'null'
+      type: object
+      required:
+      - nome
+      - lote
+      - fornecimento_diario
+      title: CalculoFormulacaoResposta
+      examples:
+      - fornecimento_diario:
+          custo_reais_dia: 1.137915339
+          nutrientes:
+            calcio_kg: 0.00015
+            fosforo_kg: 0.0013
+            materia_seca_kg: 0.5
+            ndt_kg: 0.43055
+            proteina_bruta_kg: 0.0448
+          quantidade_materia_natural_kg_dia: 0.5689576695
+        lote:
+          composicao_lote:
+            calcio_kg: 0.026364
+            fosforo_kg: 0.228488
+            materia_seca_kg: 87.88
+            ndt_kg: 75.673468
+            proteina_bruta_kg: 7.874048
+          custo_por_kg_reais: 2
+          custo_total_reais: 200
+          quantidade_total_kg: 100
+        nome: Ração de exemplo
+    ComposicaoNutricional:
+      properties:
+        ms_percentual:
+          type: number
+          maximum: 100.0
+          exclusiveMinimum: 0.0
+          title: Ms Percentual
+          description: Matéria seca na matéria natural.
+        ndt_percentual:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Ndt Percentual
+          description: NDT na matéria seca.
+        pb_percentual:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Pb Percentual
+          description: Proteína bruta na matéria seca.
+        calcio_percentual:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Calcio Percentual
+          description: Cálcio na matéria seca.
+        fosforo_percentual:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Fosforo Percentual
+          description: Fósforo na matéria seca.
+        ee_percentual:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Ee Percentual
+        fdn_percentual:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Fdn Percentual
+        fda_percentual:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Fda Percentual
+        nitrogenio_percentual:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Nitrogenio Percentual
+      type: object
+      required:
+      - ms_percentual
+      - ndt_percentual
+      - pb_percentual
+      - calcio_percentual
+      - fosforo_percentual
+      title: ComposicaoNutricional
+      examples:
+      - calcio_percentual: 0.03
+        ee_percentual: 4.0
+        fda_percentual: 3.69
+        fdn_percentual: 13.42
+        fosforo_percentual: 0.26
+        ms_percentual: 87.88
+        ndt_percentual: 86.11
+        pb_percentual: 8.96
+    Conta:
+      properties:
+        id:
+          type: string
+          title: Id
+        usuario:
+          type: string
+          title: Usuario
+      type: object
+      required:
+      - id
+      - usuario
+      title: Conta
+    Credenciais:
+      properties:
+        usuario:
+          type: string
+          maxLength: 40
+          minLength: 3
+          pattern: ^[a-zA-Z0-9_.-]+$
+          title: Usuario
+        senha:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Senha
+      type: object
+      required:
+      - usuario
+      - senha
+      title: Credenciais
+    DetalheErro:
+      properties:
+        campo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Campo
+          description: Campo relacionado ao erro.
+        mensagem:
+          type: string
+          title: Mensagem
+          description: Descrição legível do problema.
+      type: object
+      required:
+      - mensagem
+      title: DetalheErro
+    ExigenciasNutricionais:
+      properties:
+        materia_seca_kg_dia:
+          type: number
+          title: Materia Seca Kg Dia
+        ndt_kg_dia:
+          type: number
+          title: Ndt Kg Dia
+        proteina_bruta_kg_dia:
+          type: number
+          title: Proteina Bruta Kg Dia
+        calcio_kg_dia:
+          type: number
+          title: Calcio Kg Dia
+        fosforo_kg_dia:
+          type: number
+          title: Fosforo Kg Dia
+      type: object
+      required:
+      - materia_seca_kg_dia
+      - ndt_kg_dia
+      - proteina_bruta_kg_dia
+      - calcio_kg_dia
+      - fosforo_kg_dia
+      title: ExigenciasNutricionais
+    FornecimentoDiario:
+      properties:
+        quantidade_materia_natural_kg_dia:
+          type: number
+          title: Quantidade Materia Natural Kg Dia
+        custo_reais_dia:
+          type: number
+          title: Custo Reais Dia
+        nutrientes:
+          $ref: '#/components/schemas/NutrientesMassa'
+      type: object
+      required:
+      - quantidade_materia_natural_kg_dia
+      - custo_reais_dia
+      - nutrientes
+      title: FornecimentoDiario
+    GrupoAlimento:
+      type: string
+      enum:
+      - Forragem
+      - Insumo
+      - Ração
+      - Núcleo / aditivo
+      title: GrupoAlimento
+    GrupoGenetico:
+      type: string
+      enum:
+      - Zebuíno
+      - Cruzado de corte
+      - Cruzado de leite
+      title: GrupoGenetico
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    IngredienteFormulacao:
+      properties:
+        alimento_id:
+          type: string
+          title: Alimento Id
+          examples:
+          - INS001
+        quantidade_kg:
+          type: number
+          exclusiveMinimum: 0.0
+          title: Quantidade Kg
+          examples:
+          - 100
+        preco_por_kg:
+          type: number
+          minimum: 0.0
+          title: Preco Por Kg
+          examples:
+          - 2.0
+      type: object
+      required:
+      - alimento_id
+      - quantidade_kg
+      - preco_por_kg
+      title: IngredienteFormulacao
+    ListaAlimentosResposta:
+      properties:
+        itens:
+          items:
+            $ref: '#/components/schemas/AlimentoResposta'
+          type: array
+          title: Itens
+        total:
+          type: integer
+          minimum: 0.0
+          title: Total
+      type: object
+      required:
+      - itens
+      - total
+      title: ListaAlimentosResposta
+    NutrientesMassa:
+      properties:
+        materia_seca_kg:
+          type: number
+          title: Materia Seca Kg
+        ndt_kg:
+          type: number
+          title: Ndt Kg
+        proteina_bruta_kg:
+          type: number
+          title: Proteina Bruta Kg
+        calcio_kg:
+          type: number
+          title: Calcio Kg
+        fosforo_kg:
+          type: number
+          title: Fosforo Kg
+      type: object
+      required:
+      - materia_seca_kg
+      - ndt_kg
+      - proteina_bruta_kg
+      - calcio_kg
+      - fosforo_kg
+      title: NutrientesMassa
+    RespostaErro:
+      properties:
+        codigo:
+          type: string
+          title: Codigo
+          examples:
+          - DADOS_INVALIDOS
+        mensagem:
+          type: string
+          title: Mensagem
+          examples:
+          - Revise os dados enviados.
+        detalhes:
+          items:
+            $ref: '#/components/schemas/DetalheErro'
+          type: array
+          title: Detalhes
+      type: object
+      required:
+      - codigo
+      - mensagem
+      title: RespostaErro
+      examples:
+      - codigo: DADOS_INVALIDOS
+        detalhes:
+        - campo: peso_corporal_kg
+          mensagem: O valor deve ser maior que zero.
+        mensagem: Revise os dados enviados.
+    RespostaSaude:
+      properties:
+        status:
+          type: string
+          title: Status
+          examples:
+          - online
+        servico:
+          type: string
+          title: Servico
+          examples:
+          - NutriBov API
+        versao:
+          type: string
+          title: Versao
+          examples:
+          - 1.0.0
+      type: object
+      required:
+      - status
+      - servico
+      - versao
+      title: RespostaSaude
+    ResumoLote:
+      properties:
+        quantidade_total_kg:
+          type: number
+          title: Quantidade Total Kg
+        custo_total_reais:
+          type: number
+          title: Custo Total Reais
+        custo_por_kg_reais:
+          type: number
+          title: Custo Por Kg Reais
+        composicao_lote:
+          $ref: '#/components/schemas/NutrientesMassa'
+      type: object
+      required:
+      - quantidade_total_kg
+      - custo_total_reais
+      - custo_por_kg_reais
+      - composicao_lote
+      title: ResumoLote
+    Sexo:
+      type: string
+      enum:
+      - Macho não castrado
+      - Macho castrado
+      - Fêmea
+      title: Sexo
+    SistemaProducao:
+      type: string
+      enum:
+      - Pasto
+      - Confinamento
+      title: SistemaProducao
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+tags:
+- name: Saúde
+  description: Disponibilidade e versão do serviço.
+- name: Alimentos
+  description: Catálogo de forragens, insumos, rações e aditivos.
+- name: Cálculos
+  description: Exigências do animal e formulação da ração.
